@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taller día CX · Consulta tu mesa</title>
+  <style>
+    :root{
+      --bg:#f7f7f9; --card:#ffffff; --text:#141414; --muted:#6b7280;
+      --accent:#e30613; --accent-soft:#fee2e2; --ok:#065f46; --warn:#92400e;
+      --radius:20px; --shadow:0 10px 30px rgba(0,0,0,.06);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Helvetica Neue",Arial}
+    .wrap{max-width:720px;margin:0 auto;padding:24px}
+    header{display:flex;flex-direction:column;gap:8px;align-items:center;margin:12px 0 18px;text-align:center}
+    header img{max-height:70px;margin:4px}
+    .event-title{font-size:clamp(18px,4vw,22px);margin:4px 0 0;font-weight:800;color:var(--accent)}
+    h1{font-size:clamp(20px,4.5vw,28px);margin:6px 0}
+    .subtitle{color:var(--muted);font-size:15px}
+    .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin:10px 0}
+    .row{display:flex;gap:10px;align-items:center;justify-content:center}
+    .row.wrap{flex-wrap:wrap}
+    label{font-weight:600}
+    input[type="text"]{
+      width:100%;padding:14px 16px;border:1px solid #e5e7eb;border-radius:12px;outline:none;
+      font-size:18px;background:#fff;
+    }
+    input[type="number"]{width:120px;padding:10px 12px;border:1px solid #e5e7eb;border-radius:10px}
+    .btn{appearance:none;border:0;border-radius:12px;padding:12px 16px;font-weight:600;cursor:pointer}
+    .btn-primary{background:var(--accent);color:#fff}
+    .btn-ghost{background:transparent;border:1px solid #e5e7eb;color:#111}
+    .btn:active{transform:translateY(1px)}
+    .hint{font-size:14px;color:var(--muted);margin-top:6px;text-align:center}
+    .result{display:none;margin-top:12px}
+    .result.show{display:block}
+    .mesa{
+      font-size:clamp(28px,8vw,48px);font-weight:800;letter-spacing:.5px;margin:0;
+      padding:8px 0;border-radius:16px;background:var(--accent-soft);text-align:center;color:var(--accent)
+    }
+    .name{font-size:clamp(16px,4vw,20px);text-align:center;margin:6px 0 0}
+    .status{margin-top:10px;font-size:15px;color:var(--muted);text-align:center}
+    .status.ok{color:var(--ok)}
+    .status.warn{color:var(--warn)}
+    .footer{color:var(--muted);font-size:13px;text-align:center;margin:14px 0}
+    .divider{height:1px;background:#e5e7eb;margin:12px 0}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#f1f5f9;color:#0f172a;font-size:12px}
+    .u-center{text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="Imagen1.png" alt="Logo Claro #ModoIA" />
+      <img src="Imagen2.png" alt="Logo Día de la Experiencia" />
+      <div class="event-title">Taller día CX:</div>
+      <h1>Consulta tu mesa por identificación</h1>
+      <div class="subtitle">Escribe tu identificación <strong>sin puntos ni guiones</strong> y te mostraremos tu mesa.</div>
+    </header>
+
+    <!-- ======= TARJETA DE BÚSQUEDA ======= -->
+    <section class="card">
+      <form id="form" class="row wrap" autocomplete="off" novalidate>
+        <label for="dni" class="pill">🔎 Búsqueda por identificación</label>
+        <input id="dni" type="text" inputmode="numeric" pattern="[0-9]*"
+               placeholder="Ingresa tu identificación…" aria-label="Identificación" required />
+        <button class="btn btn-primary" type="submit">Buscar</button>
+      </form>
+      <div class="hint">También puedes escribir <strong>los últimos 4 dígitos</strong>. Si existe una única coincidencia, te la mostramos.</div>
+
+      <div id="result" class="result">
+        <p class="mesa" id="mesa">Mesa —</p>
+        <p class="name" id="nombre">—</p>
+        <p class="status" id="status"></p>
+      </div>
+
+      <div class="divider"></div>
+
+      <details class="hint">
+        <summary>Privacidad y ayuda</summary>
+        <ul>
+          <li>Este buscador solo muestra datos mínimos: identificación consultada, nombre y mesa.</li>
+          <li>Si no te encuentras, revisa el formato o acércate al punto de apoyo.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ======= TARJETA DE SORTEO (NUEVO) ======= -->
+    <section class="card" id="raffle">
+      <h2 style="margin:0 0 10px;">🎲 Sorteo aleatorio</h2>
+      <div class="row wrap" style="margin-bottom:8px;">
+        <label class="pill">Opcional: filtrar por mesa</label>
+        <input id="raffleMesa" type="text" placeholder="Mesa (opcional)" style="max-width:160px;">
+        <input id="raffleCount" type="number" min="1" value="1" aria-label="Cantidad de ganadores">
+        <button class="btn btn-primary" id="btnRaffle">Sortear</button>
+        <button class="btn btn-ghost" id="btnResetRaffle">Reiniciar</button>
+      </div>
+      <div class="hint">El sorteo evita repetir ganadores. Puedes filtrar por mesa y elegir cuántos ganan.</div>
+      <div id="raffleWinners" class="result"></div>
+    </section>
+
+    <p class="footer">© Día de la Experiencia — Consulta rápida en dispositivos móviles</p>
+  </div>
+
+  <!-- ================== DATOS EMBEBIDOS ================== -->
+  <script id="embedded-data" type="text/plain">
+identificacion,nombre,mesa
+53082823,HURTADO SALAZAR MARIA ANGELICA,1
+79621141,VARGAS SANCHEZ YAYR,1
+80409270,ARCHILA CABAL JUAN CARLOS,1
+12199241,AVILA GUTIERREZ RENE MAURICIO,1
+1098720582,MENDIETA GIRON CRISTHIAN FERNANDO,1
+1032372267,FARFAN ZAMBRANO LUCRECIA INES,1
+79947402,BORDA FERRO WALTER JAVIER,2
+52912096,CHACON GOMEZ MYRIAM YOLANDA,2
+52323802,ZULUAGA BEDOYA SANDRA LILIANA,2
+52725673,CASTILLO SANCHEZ FRANCY VIVIANA,2
+79671896,SALAZAR CARVAJAL RENNE ORLANDO,2
+53051940,GIRALDO VASQUEZ YINNA MARCELA,2
+79516122,BUSTOS SUAREZ GERMAN LEONARDO,3
+1001053538,GERENA PAEZ FABIAN LEONARDO,3
+79686033,GUEVARA PEREIRA CARLOS MARIO,3
+79837724,SARMIENTO ROMERO EDICSON ALEXIS,3
+1015425926,VILLANUEVA ARGUELLO JORGE ANDRES,3
+80006578,HERNANDEZ ESCOBAR JOSE ANDRES,3
+94429618,PUERTAS OROZCO CARLOS ANDRES,4
+91509788,HURTADO MORENO DAVID ENRIQUE,4
+79714854,MANNIOS PADILLA JESUS DAVID,4
+79876492,CELIS SARMIENTO HECTOR GEOVANNI,4
+80418091,PARRA BELTRAN LUIS FERNANDO,4
+2968977,MONTES ZULUAGA HERLEY,4
+46670410,SANABRIA HIGUERA ANA PATRICIA,5
+1032364901,LOPEZ BARRETO DIANA ALEJANDRA,5
+79959201,VEGA LEON JOSE ALEXANDER,5
+302784,DE GUSMAO RIBEIRO RODRIGO,5
+33066693,PEÑA VEGA PATRICIA,5
+72285538,PEREZ MEDINA HUMBERTO ALEJANDRO,5
+80504800,CHAMORRO MONTOYA MANUEL ALEJANDRO,6
+543364,GOMEZ LARA JOSE LUIS,6
+80219547,FORERO ACOSTA OSCAR ALFONSO,6
+79952714,TRIANA MARTINEZ WILSON,6
+51976159,VARGAS ANGEL SANDRA PATRICIA,6
+1138186,DOMINGUEZ DANIEL ARNALDO,6
+52312515,CORREA MUÑOZ HELIANA,7
+1014194060,IDARRAGA CADENA WILFREDY,7
+91508488,ZEA ACEVEDO DIEGO FERNANDO,7
+1019024565,CAÑON JIMENEZ MELISA LUCIA,7
+32781111,ESCOLAR SUNDHEIM MARIA LUISA,7
+52793400,GALEANO PEÑA NIDIA BIBIANA,7
+306817,GONZALEZ APANGO FERNANDO,8
+7603469,DEL CASTILLO PAVAJEAU RAFAEL JOSE,8
+80076187,JIMENEZ MEDINA JUAN SEBASTIAN,8
+27602152,PEÑALOZA ISIDRO FANNY LIZBETH,8
+1018433732,GIRALDO MONTOYA NATALIA ANDREA,8
+1026557883,GONZALEZ LOZADA DANIELA,8
+80153086,PEÑUELA CRUZ JOHN HOWARD,9
+52702481,RIVAS ARIZA SANDRA LISBETH,9
+85467103,MALDONADO ROBLES IADER ALBERTO,9
+52514369,MARTINEZ NAGLES CAROLINA,9
+1032365189,MONTAGUT MORALES PEDRO ANGEL,9
+79940951,ROCA ACEVEDO FEDERICO,9
+55180918,IBARRA CERON JANETH CONSTANZA,10
+52973920,SANCHEZ SALAZAR JENNY ANDREA,10
+98385917,RICAURTE SEGOVIA IVAN ADOLFO,10
+79577126,MORALES NARANJO JOHN EDWARD,10
+53003157,ROMERO RAMIREZ PAOLA ANDREA,10
+63514458,PEÑA ORTIZ PAOLA JOHANNA,10
+80425417,PARDO FAJARDO SANTIAGO,11
+80058898,MARTINEZ FLORIDO ANDRES FRANCISCO,11
+80136006,URREGO ALBARRACIN JUAN CARLOS,11
+52997400,LEMUS MEDINA INGRITH CATALINA,11
+16895592,ALZATE ALZATE WILMAN,11
+1010165339,QUINTERO MORENO JULIAN ALBERTO,11
+1087112054,MERO MONTAÑO GUSTAVO FRANCISCO,12
+53097041,MONROY RUIZ SANDRA PAOLA,12
+52416663,PEREZ BARRAGAN ANGELA MARIA,12
+52327945,FORERO GAMBOA MYRIAM JANNETH,12
+79695754,ROJAS RINCON ANDRES DANIEL,12
+46453405,ARAGUNDY GONZALEZ ANDY KAREN,12
+43220478,SORGE RADOVANI FLAVIA LUISA,12
+37893805,CASTILLO MARTINEZ MARTHA LILIANA,13
+80422735,SAAVEDRA ALEMAN MILTON EDWARD,13
+79601262,TOLE CLAVIJO JAIME ANDRES,13
+1032449329,CADENA BERDUGO CAMILO ALFONSO,13
+80157610,BONILLA PARRA CAMILO ANDRES,13
+94331659,FRANCO GARCIA JUAN FELIPE,13
+42142762,MARISCAL MORENO MARIA FERNANDA,13
+53120673,SALAS MAHECHA VIVIANA ANDREA,14
+79056828,SANABRIA RAMIREZ LEONARDO ELKIN,14
+80244697,HERRERA ALFONSO ANDRES EDUARDO,14
+1013611070,CARVAJAL MARTINEZ LUISA FERNANDA,14
+80150353,VARGAS BLANCO FREDDY ALEXANDER,14
+41930288,GIRALDO GOMEZ ALBA LUCIA,14
+79955163,RODRIGUEZ RODRIGUEZ CESAR DAVID,14
+52185300,HERNANDEZ SANDRA LILIANA,15
+80096815,TRUJILLO REHBEIN PABLO,15
+80256762,BARRERA MORENO DAVID FERNANDO,15
+80037898,ORTIZ ROMERO MILTON RENE,15
+34571175,CANCIMANSE MOLANO ARELY EMILSE,15
+52807479,JIMENEZ GONZALEZ JENNY,15
+52311106,CIFUENTES ANGULO ZORAYA ISMENIA,15
+79672107,MEDINA GONZALEZ WILLIAM RICARDO,16
+1015478798,ALVAREZ OVALLE MARIAM STEFANY,16
+72273597,BERRIO GARCIA JULIO CESAR,16
+79944031,REYES PEÑARETE JAIME OSWALDO,16
+86062453,BARRERA CORONADO OSCAR ANDRES,16
+42144705,MORENO LOZANO JEIDY MARCELA,16
+51946017,MARTINEZ CESPEDES OLGA PATRICIA,16
+79963185,ALZATE VARGAS LUIS FERNANDO,17
+1015457183,ARCHILA SAA KAREN DANIELA,17
+79807548,CAICEDO TORRES LEONARDO,17
+52780076,HERRERA CUBIDES ANDREA PAOLA,17
+52009864,CHACON GONZALEZ LILIANA PATRICIA,17
+30402993,CASTAÑO RAMIREZ PAOLA,17
+22465997,POLANIA FLOREZ JOHANNA,17
+31432251,MEJIA FRANCO ISABEL CRISTINA,17
+80070923,CAÑON LARA CARLOS ANDRES,18
+53108286,CARVAJAL MENDOZA YURI DEL PILAR,18
+52334471,CORREDOR GUTIERREZ SANDRA MILENA,18
+34327674,ORDOÑEZ USSA LEIDY YURANY,18
+79897183,SANCHEZ DIEZ MAURICIO ALBERTO,18
+52991038,RAMIREZ ACOSTA ANDREA DEL PILAR,18
+25102850,RIOS PATIÑO CLAUDIA ANDREA,18
+80245335,NOVOA RAMIREZ YUNIS ALEXANDER,18
+11222420,GARZON DIAZ JESUS ANTONIO,19
+79989064,GUTIERREZ GOMEZ GONZALO ANDRES,19
+79999752,GOMEZ SANCHEZ MARIO FERNANDO,19
+1020718038,SANCHEZ AYALA VIRGINIA,19
+94452642,GOMEZ MOLINA RODRIGO ALEXANDER,19
+53099571,DAZA DIANA CAROLINA,19
+1033685308,TELLEZ MARTA LEIDY PAOLA,19
+1072656188,SANCHEZ RODRIGUEZ ANDRES FELIPE,19
+79056511,QUEVEDO BUITRAGO ALCIZAR,20
+52851419,JIMENEZ ARIZA VIANNA PATRICIA,20
+52862929,LUNA JURADO ADRIANA MARIA,20
+1049640133,HURTADO TORRES KAREN LORENA,20
+86074466,VERDUGO PARRA JUAN GABRIEL,20
+1110506356,LUNA CARDENAS MARIA CAMILA,20
+37555779,VILLATE RANGEL JOHANNA SOFIA,20
+79687677,GONZALEZ PAIPA IVAN DANILO ARTURO,20
+1032488423,VELASQUEZ CARDENAS KATERIN VIVIANA,21
+1057515055,MOLINA GONZALEZ MARIA CRISTINA,21
+39014042,MOLINA RAMOS MERCY CECILIA,21
+52755277,PARDO BARBOSA JENNY ALEXANDRA,21
+86077064,VILLADA SABOGAL LUBIAN ARBEY,21
+53905205,MACHADO GONZALEZ PAOLA ANDREA,21
+79999930,JIMENEZ MORALES JOSE JULIAN,21
+32737326,ALVAREZ OTERO RUBY BERENA,21
+52195354,ACEVEDO CORDOBA EDNA MONICA,22
+88240490,PABON NAVAS GERMAN MAURICIO,22
+52767986,SALGADO MURILLO MONICA,22
+1024551807,PEDRAZA MARTINEZ NESTOR FRANCISCO,22
+5470850,CARRASCAL LUNA ANDRES,22
+52415621,PINTO QUIMBAYO DOLY ANDREA,22
+79946666,MONTOYA OTALORA RICARDO AUGUSTO,22
+80031219,BENAVIDES VALDERRAMA GERMAN ANDRES,22
+52085549,PIÑEROS MONCADA SANDRA TATIANA,23
+79989785,BUITRAGO LIZARAZO OSCAR,23
+52268293,TOVAR RODRIGUEZ YANIRA,23
+43684915,CORREA VELEZ LINA MARIA,23
+80241361,RAMOS HERNANDEZ MAURICIO JOSUE,23
+79793002,JIMENEZ CALLE HECTOR ANDRES,23
+75067461,QUINTERO VALLEJO JOSE WIRLEY,23
+52447983,MARTINEZ CASTELLANOS KELLY ALEJANDRA,23
+52369998,ROJAS HENAO JENNY ALEXANDRA,24
+79135111,CEPEDA GOMEZ JUAN CARLOS,24
+1105673739,VARGAS SANDOVAL LUIS ALEJANDRO,24
+79851025,HOYOS BARBOSA ANDRES GUSTAVO,24
+79801067,MUÑOZ BERMUDEZ WILLIAM ANTONIO,24
+1020751309,GONZALEZ SANCHEZ MAURICIO,24
+79954856,RUIZ MARTINEZ CAMILO ANDRES,24
+79900456,AMADO LANDINEZ OSWALDO,24
+43571978,SERNA MAYORGA ASTRID EUGENIA,25
+52804512,LOPEZ TAVERA MARIA PAULA CATALINA,25
+52709823,ACEVEDO PEDRAZA DIANA LUCIA,25
+52708030,MORENO ACOSTA RUBY ESTRELLA,25
+13870556,MELENDEZ BETANCOURT JAVIER ALEJANDRO,25
+1020721308,OTERO ESPINOSA LORENA ALEXANDRA,25
+80501488,ROJAS IBAÑEZ HERMES EDUARDO,25
+79752945,FLOREZ CARVAJAL ALVARO ENRIQUE,25
+5825465,VASQUEZ CASTRILLON JUAN FRANCISCO,26
+52991488,MONROY URUEÑA KARINA ANDREA,26
+79305247,PINILLOS GOMEZ FELIPE,26
+80016179,ROBAYO MONTAÑO CARLOS ENRIQUE,26
+79455718,BAYONA PORRAS JUAN MAURICIO,26
+80815917,VEGA PINZON DAVID ANDRES,26
+79574339,MONTEJO MORA JOSE ALFREDO,26
+16767270,HERRERA URIBE GERMAN,26
+1072643036,PARRA PARRA ANDRES ALEXANDER,27
+1010178469,RUIZ SALINAS WILLIAM ANDRES,27
+80422778,MARQUEZ PULIDO RODRIGO,27
+79846335,SALCEDO CAMELO ALFONSO,27
+30402310,GIRALDO SANTAFE MARIA DEL PILAR,27
+1015442451,DURAN SOLANO MARIA FERNANDA,27
+12201563,BENAVIDES CHAUX LUIS HERMES,27
+1014279926,PEREZ BARRIGA LAURA,28
+80070878,IGUA PORRAS FREDDY ALDEMAR,28
+63493658,CORSO SALAMANCA MARCELA MARIA,28
+80099040,AVILA PLATA OSCAR MAURICIO,28
+91534905,SUAREZ SUAREZ SNEIDER,28
+74359373,VASQUEZ CORREDOR FRANKLIN GILDARDO,28
+80471459,MEDINA PEÑA IVAN RICARDO,28
+52443983,CAMARGO ALVAREZ CLAUDIA YANET,28
+1018502390,RONCANCIO CASTRO LAURA SOFIA,29
+85438702,JIMENEZ QUIÑONEZ OBEL,29
+79600948,PACHECO GONZALEZ FABIO ALONSO,29
+13276383,MONTAGUT GUERRERO JADWER PASTOR,29
+1143350529,HERRERA LOPEZ REMBERTO,29
+76320829,VERGARA VALENCIA ADRIAN ALFREDO,29
+52534703,MUÑOZ RONCANCIO LUZ NEILA,29
+79622993,CORDERO GONZALEZ JUAN CARLOS,29
+79939609,CASTELLANOS RODRIGUEZ MIGUEL ANGEL,30
+52005222,LOBO GUERRERO GONZALEZ MARIA CATALINA,30
+52809026,CASTAÑEDA ALDANA NAYIBE ALCIRA,30
+79064673,MOGOLLON HORTUA RODRIGO,30
+80004393,RAMIREZ RINCON CARLOS JULIO,30
+80027643,RODRIGUEZ BUITRAGO HENRY FABIAN,30
+1129515915,PEREZ CAICEDO MANUEL SALVADOR,30
+80549656,CORREA VELANDIA JORGE ANDREY,30
+80173612,JIMENEZ DIAZ CARLOS ALBERTO,31
+1012405813,MEDINA SUAREZ KAREN YINETH,31
+19420900,CAJIGAS SILVA MIGUEL EDUARDO,31
+37334180,PEREZ SERRANO RUBIELA,31
+80820898,CASTRO CARDOZO CARLOS ANDRES,31
+66952849,ZAPATA ORTIZ BEATRIZ,31
+8533055,PORTO VELASQUEZ LUIS MIGUEL,31
+52758940,CRISTANCHO GARZON FRANCY MINELLY,31
+52908625,VARGAS NARANJO DIANA MARCELA,32
+80160408,SILVA CARRERO JHON ALEXANDER,32
+78747249,OTERO DUMAR ALVARO MIGUEL,32
+8358192,CARDENAS TAMAYO JOSE JAIME,32
+39781813,PEÑA ESPITIA SONIA,32
+88227648,GALVIS CLARO JOSE LUIS,32
+1032421233,GUARIN CADENA JHOANA MILENA,32
+52486025,RODRIGUEZ FUENTES DIANA EMILCE,33
+79684854,ARCE CLAVIJO PABLO ALEJANDRO,33
+79532521,SALAZAR BARON HUGO ALEXANDER,33
+75145916,RESTREPO TABARES SILVIO,33
+52153221,DE LA ROCHE BENITEZ SONIA ANGELICA,33
+29284580,CORREA PELAEZ TATIANA,33
+1016032364,GUTIERREZ PINEDA WILSON ANDRES,33
+1032409209,ARANDA REY ADRIANA LICED,34
+52793764,LOPEZ CARDENAS YENIFER IVONNE,34
+12193497,QUINTERO LOPEZ CARLOS HUMBERTO,34
+91478865,ROMERO MALDONADO LUIS YESID,34
+72182013,MORALES BERMEJO EDWIN RIGOBERTO,34
+8126425,PEREZ PALMA JULIO CESAR,34
+79536912,IBAÑEZ BELTRAN FABIO,34
+1032483844,LESMES MORALES JUAN ESTEBAN,35
+79622131,ELJADUE CORDERO HAMLIN,35
+79277334,DONADO ARENAS CARLOS EFREN,35
+79783582,INFANTE MEDINA EDILBERTO,35
+31951003,OCAMPO FRANCO MIREYA,35
+52085624,ARDILA CRUZ ELSY CONSTANZA,35
+35513421,PICON SILVA JENNY ALEXANDRA,35
+79297860,MORALES CLAVIJO LUIS GERMAN,36
+79623178,VIANCHA CARDENAS JAIME,36
+13512115,BAUTISTA PARRA RAMIRO ALFONSO,36
+80755651,RIVAS GUARNIZO MARCO AURELIO,36
+94378000,REYES SIERRA ROBERTO,36
+79861675,VASCO GARCIA JOSE LUIS,36
+52782880,PULIDO MARTINEZ DIANA CAROLINA,36
+1018464374,VARGAS CLAVIJO SEBASTIAN,37
+16491488,BUENO CAICEDO FRANCISCO ANTONIO,37
+1019031917,MONTERO TORO AIXA LORENA,37
+1110478362,TORRES LAMPREA SUZEL DANIELA,37
+39783211,OSPINA SALAZAR DIANA ISELA,37
+13871736,JAIMES VEGA DIEGO FERNANDO,37
+1024476347,TORRES SANTIAGO YOANA PATRICIA,37
+1001777877,PRADA REYES ANDERSON FERNEY,38
+52379756,GOMEZ GUAYARA ANA GEYMMY,38
+79577896,RIVAS CELEITA ANGEL ALBERTO,38
+73569561,CANTILLO FERNANDEZ GIL ALBERTO,38
+79753323,HERRERA ORBEGOZO DARIO ALEJANDRO,38
+28489014,SANCHEZ CLARO INGRID ASTRID,38
+39670671,VARGAS INAGAN CLAUDIA PATRICIA,38
+30335904,MENDEZ CANO ELIANA MARCELA,39
+79568936,HUERFANO GONZALEZ HECTOR JAVIER,39
+52557971,BARRAGAN SUA CLAUDIA LUCIA,39
+80224304,AMAYA MADRID DANIEL MAURICIO,39
+79553598,RODRIGUEZ MORENO FERNANDO GUSTAVO,39
+79883150,BERNAL BERNAL CAMILO ANDRES,39
+52471916,FLOREZ WINSTON XIOMARA,39
+38600645,CASTRO RAMIREZ ANGELICA MARIA,40
+52093668,PEÑA HERNANDEZ YOLIMA,40
+1094244061,VARGAS DIAZ JOSE CARLOS,40
+80797939,DE AQUINO RIVEROS DIEGO FELIPE,40
+43869457,CASTRO MARIN VICTORIA EUGENIA,40
+79540400,BOLIVAR TORRES LUIS ALEJANDRO,40
+52354345,GOMEZ GONZALEZ ALEXANDRA,40
+1095796684,LAMUS CAMACHO JULIANA,41
+79901445,GARCIA BONILLA JOVANNY,41
+7317314,LANCHEROS CURREA CESAR FABIAN,41
+80140740,HERNANDEZ MEDINA DIEGO ANTONIO,41
+1014197289,PARRA PINZON OSCAR IVAN,41
+1070005552,MATEUS GONZALEZ CAMILO ANDRES,41
+1015424021,HERRERA URIBE CRISTIAN CAMILO,41
+1032470261,BERJAN LOPEZ DANIEL MAURICIO,42
+25274513,TOVAR CASTRO CARMEN LUCIA,42
+80084586,LOPERA MARQUEZ GERMAN AUGUSTO,42
+37947760,MENDIETA GIRON EDNA MILENA,42
+1032384276,LEON MENDEZ DIEGO ALEJANDRO,42
+80237347,MEJIA PULIDO WILMER ALEXANDER,42
+79543021,ISAZA GODOY LUIS JAVIER LEONARDO,42
+60333937,CARDONA TORRES CLAUDIA ISABEL,43
+79853344,VACCA ORTEGA RAFAEL LEONARDO,43
+94230476,MURILLO RODRIGUEZ FREDY ALBERTO,43
+80229140,RODRIGUEZ GARCIA CARLOS ALBERTO,43
+52150697,MERLO CLAUDIA MARCELA,43
+51939729,PRIETO MARIA ALEXANDRA,43
+52960631,SOTO RAMIREZ MARTHA VIVIANA,43
+1030527730,GONZALEZ ACOSTA ANDRES FELIPE,44
+51976888,CUELLAR ARIAS CLAUDIA CONSTANZA,44
+52196323,LOPEZ PABON DINA MARGARITA,44
+1023002038,RODRIGUEZ VEGA DIEGO ARMANDO,44
+79795631,ROJAS RUBIANO YURY AMARU,44
+53083465,QUICENO HIDALGO SANDRA PATRICIA,44
+52224192,CADENA LOPEZ MERCEDES,44
+79707735,RODRIGUEZ AFANADOR FREDY ENRIQUE,45
+22789550,LORA DIAZ LUZ HELENA,45
+1018436179,RUIZ RIVERA MARIA FERNANDA,45
+75099817,TOBON SALGADO JUAN IGNACIO,45
+80181233,SANCHEZ LOPEZ JOHN ANTONIO,45
+80157725,ROJAS GALINDO ARTURO IVAN,45
+80055143,MARTINEZ NIÑO JESUS GIOVANY,45
+52144444,MORALES MOLANO SANDRA PATRICIA,46
+53106007,PINZON CHAPARRO MONICA XIMENA,46
+79976291,HERNANDEZ JARAMILLO MARIO ANDRES,46
+80038615,BLANCO MENDEZ HUGO ALEJANDRO,46
+1024470926,SOSA VIASUS DIEGO ARMANDO,46
+1023905806,ROMERO CAGUA GUSTAVO ADOLFO,46
+79864744,NAVARRO ARIAS JOSE GUILLERMO,46
+79313587,DIAZ CLEVES DARIO,47
+79618973,PULECIO SABOGAL RODRIGO ALEJANDRO,47
+79707371,DIMIAN MAYORGA DIEGO ANDRES,47
+43983175,GARCES ZAPATA CAROLINA,47
+79795948,ALMARIO GALINDO LUIS CARLOS,47
+1098687767,CALA DUARTE LUZ ANDREA,47
+79434639,PEÑUELA MORA HAROLD,47
+93403812,MEJIA CASTELLANOS GEOVANNY,48
+65775238,SANTOFIMIO PEÑA MYRIAM,48
+1015415518,TRIANA LOZADA MARCO TULIO,48
+79873277,LIZARAZO DIAZ JUAN CARLOS,48
+80055927,TRASLAVIÑA JAIRO JULIO,48
+79893556,SERRANO ARDILA EDWIN MAURICIO,48
+80830866,RAMIREZ ESCOBAR HEVERTH ARMANDO,48
+16071612,MORALES MUÑOZ WILSON FABIAN,49
+3216158,SARMIENTO GONZALEZ LUIS ALEJANDRO,49
+37844000,CHAPARRO DURAN SILVIA PAOLA,49
+28787728,DIAZ PULIDO NOHORA LUCIA,49
+79506436,ARIAS MORA JAIME ALBERTO,49
+1018435162,GONZALEZ MEDINA NATALI,49
+79857129,RODRIGUEZ GALVIS MANUEL ENRIQUE,49
+52582843,GOMEZ SALAZAR MARTHA LUCIA,50
+52252627,JIMENEZ VALENCIA SONIA VIVIANA,50
+79248905,CUEVAS ISAZA CARLOS JULIO,50
+7220068,GALVIS SIABATO ELVER ORLANDO,50
+80527831,GUEVARA TOCANCHON JOSE FRANCISCO,50
+52690941,GUTIERREZ VARGAS JEIMI ESTHER,50
+80747350,ARIAS RONCANCIO FERNANDO,50
+52897880,GARZON MENDEZ LINA MARIA,51
+52047965,CASTRO PINEDA MARIA CONSUELO,51
+29182313,MOLINA PIEDRAHITA CAROLINA,51
+79880146,RODRIGUEZ MONTAÑA CARLOS ANDRES,51
+91474368,PINTO ALONSO CARLOS DAVID,51
+1033704061,HERNANDEZ RAMIREZ DIEGO EDUARDO,51
+1057579560,CIFUENTES GRANADOS YONER YURIEL,51
+39775838,SUAREZ GARCIA MARIA DEL PILAR,52
+52053945,TRUJILLO RAMIREZ MARIA VERONICA,52
+1010166235,NIÑO CABRERA MILTON MIGUEL,52
+78705701,NISPERUZA PERNETH FREDHLING LEOPOLDO,52
+39689452,SALGADO JARAMILLO MARIA XIMENA,52
+1030570091,LOPEZ PULIDO DIANA ANDREA,52
+80211036,GORDILLO TORRES VICTOR HUGO,52
+80720654,ACOSTA BERNAL JOHN JAIRO,53
+80778715,HERRERA MEDINA JAIR EDUARDO,53
+79164129,AVENDAÑO TRIVIÑO HECTOR ORLANDO,53
+50898660,JULIO CABRALES TATIANA MARIA,53
+79988991,NIVIA NEUQUE DIEGO FERNANDO,53
+79955693,MARTINEZ CONTRERAS LUIS FERNANDO,53
+1144033575,PERDOMO CORDOBA FERNANDO ANDRES,54
+79745772,NOVOA ROLDAN EDWIN BAUDILIO,54
+79327396,MURCIA SOCHA NELSON,54
+98556716,TOBON MONSALVE ANDRES,54
+63538344,MARTINEZ ASCENCIO DIANA ZENID,54
+80895159,NORIEGA NIEBLES ESTEBAN JOSE,54
+80060767,MACHADO SANCHEZ JAIRO LAIRD,54
+79385806,CORTES LOPEZ JORGE ARTURO,55
+79865177,SANTISTEBAN DUARTE YOVANNY,55
+79800045,PINZON AYALA VICTOR ORLANDO,55
+80229765,AYALA MURCIA SAMUEL IVAN,55
+79222332,PARRAGA VASQUEZ NELSON,55
+40218380,BELTRAN BEJARANO NIDIA LUZ,55
+80123219,RUSSI CARDENAS GIANCARLO,55
+52709691,CASTAÑEDA GUERRERO MARIA TERESA DEL PILAR,56
+80098521,USECHE VARON JOHN JAIRO,56
+14890949,COBO GONZALEZ DIEGO FERNANDO,56
+91532637,CADENA RODRIGUEZ OSCAR LEONARDO,56
+1022979953,CASTELLANOS CASTILLO DANIEL ANDRES,56
+1127580577,DE ALBA WILLIAMS LILIANA,56
+1033712789,TREJOS BERNAL CESAR DAVID,56
+1024531733,CAÑON RAMIREZ LUIS EDUARDO,57
+1032410564,CEPEDA HERRERA RICHAR DANILO,57
+79905332,ROMAN GOMEZ JOHN ALEJANDRO,57
+52253094,CRUZ VARGAS MARIA CAROLINA,57
+52186781,GALEANO DIAZ PAULA ANDREA,57
+80176543,ULLOA QUINCHO ALEXANDER,57
+1030561261,BERMUDEZ DUQUE GINA PAOLA,57
+  </script>
+  <!-- ================== FIN DATOS EMBEBIDOS ================== -->
+
+  <script>
+    const $ = (id)=>document.getElementById(id);
+    const normalizeId = (v)=> (v||"").toString().replace(/[^\d]/g,"").trim();
+
+    function pickDelimiter(headerLine){
+      const counts = {
+        ",": (headerLine.match(/,/g)||[]).length,
+        ";": (headerLine.match(/;/g)||[]).length,
+        "\t": (headerLine.match(/\t/g)||[]).length
+      };
+      return Object.entries(counts).sort((a,b)=>b[1]-a[1])[0][0] || ",";
+    }
+
+    function parseDelimited(text){
+      text = (text||"").trim();
+      if(!text) return {header:[], rows:[]};
+      const firstLine = text.split(/\r?\n/,1)[0];
+      const delim = pickDelimiter(firstLine);
+      const lines = text.split(/\r?\n/);
+      const rows = lines.map(line=>{
+        let out = [], cell = "", inQuotes = false;
+        for(let i=0;i<line.length;i++){
+          const ch = line[i];
+          if(ch === '"'){
+            if(inQuotes && line[i+1] === '"'){ cell+='"'; i++; }
+            else inQuotes = !inQuotes;
+          }else if(ch === delim && !inQuotes){
+            out.push(cell); cell="";
+          }else{
+            cell += ch;
+          }
+        }
+        out.push(cell);
+        return out;
+      });
+      const header = rows.shift().map(h=>h.trim().toLowerCase());
+      const idx = {
+        identificacion: header.indexOf("identificacion"),
+        nombre: header.indexOf("nombre"),
+        mesa: header.indexOf("mesa")
+      };
+      const cleanRows = rows
+        .filter(r=>r.length>=header.length && r.some(c=>String(c).trim()!==""))
+        .map(r=>({
+          identificacion: String(r[idx.identificacion]??"").trim(),
+          nombre: String(r[idx.nombre]??"").trim(),
+          mesa: String(r[idx.mesa]??"").trim()
+        }));
+      return {header, rows: cleanRows};
+    }
+
+    let DATA = [];  
+    let MAP = new Map(); 
+
+    function rebuildIndex(){
+      MAP = new Map();
+      for(const row of DATA){
+        const key = normalizeId(row.identificacion);
+        if(!key) continue;
+        if(!MAP.has(key)) MAP.set(key, []);
+        MAP.get(key).push(row);
+      }
+    }
+
+    function loadEmbedded(){
+      const raw = $("embedded-data").textContent;
+      const {rows} = parseDelimited(raw);
+      DATA = rows;
+      rebuildIndex();
+    }
+
+    function lookup(query){
+      const q = normalizeId(query);
+      if(!q) return {status:"empty"};
+      if(MAP.has(q)){
+        const hits = MAP.get(q);
+        if(hits.length === 1) return {status:"ok", match: hits[0]};
+        return {status:"multi", matches: hits};
+      }
+      if(q.length === 4){
+        const candidates = [];
+        for(const [key, arr] of MAP.entries()){
+          if(key.endsWith(q)) candidates.push(...arr);
+        }
+        if(candidates.length === 1) return {status:"ok-last4", match: candidates[0]};
+        if(candidates.length > 1) return {status:"multi-last4", matches: candidates.slice(0,5)};
+      }
+      return {status:"notfound"};
+    }
+
+    function renderResult(res){
+      const box = $("result"), mesa = $("mesa"), nombre = $("nombre"), status = $("status");
+      box.classList.add("show");
+      status.className = "status"; 
+      if(res.status==="ok" || res.status==="ok-last4"){
+        mesa.textContent = `Mesa ${res.match.mesa || "—"}`;
+        nombre.textContent = res.match.nombre || "—";
+        status.textContent = res.status==="ok-last4" ? "Encontrado por últimos 4 dígitos." : "Coincidencia exacta.";
+        status.classList.add("ok");
+      }else if(res.status==="multi" || res.status==="multi-last4"){
+        mesa.textContent = "Varias coincidencias";
+        const list = res.matches.map(m=>`${m.mesa} (${m.nombre})`).join(" · ");
+        nombre.textContent = list || "—";
+        status.textContent = "Pide apoyo para confirmar tu mesa.";
+        status.classList.add("warn");
+      }else if(res.status==="notfound"){
+        mesa.textContent = "No encontrado";
+        nombre.textContent = "Verifica la identificación (solo números, sin puntos ni guiones).";
+        status.textContent = "Si persiste, acércate al punto de apoyo.";
+      }else{ 
+        mesa.textContent = "Mesa —";
+        nombre.textContent = "—";
+        status.textContent = "";
+      }
+    }
+
+    // ========== SORTEO ==========
+    let drawn = new Set(); // identificaciones ya ganadoras
+
+    function getRafflePool() {
+      const mesaFilter = (document.getElementById('raffleMesa')?.value || '').trim();
+      let pool = DATA.filter(r => normalizeId(r.identificacion));
+      if (mesaFilter) {
+        pool = pool.filter(r => String(r.mesa).trim() === mesaFilter);
+      }
+      return pool.filter(r => !drawn.has(normalizeId(r.identificacion)));
+    }
+
+    function pickRandomN(arr, n) {
+      const copy = [...arr];
+      const winners = [];
+      for (let i = 0; i < Math.min(n, copy.length); i++) {
+        const idx = Math.floor(Math.random() * copy.length);
+        winners.push(copy[idx]);
+        copy.splice(idx, 1);
+      }
+      return winners;
+    }
+
+    function renderWinners(winners) {
+      const box = document.getElementById('raffleWinners');
+      box.classList.add('show');
+      if (!winners.length) {
+        box.innerHTML = `<p class="status warn u-center">No hay suficientes participantes en el filtro.</p>`;
+        return;
+      }
+      const items = winners.map(w => 
+        `<li><strong>${w.nombre}</strong> — Mesa ${w.mesa} <span class="hint">(${w.identificacion})</span></li>`
+      ).join('');
+      const now = new Date().toLocaleString();
+      box.innerHTML = `
+        <h3 class="u-center" style="margin:0 0 8px;">Ganador(es)</h3>
+        <ol style="margin:0 0 6px 20px;">${items}</ol>
+        <p class="hint u-center">Sorteo: ${now}</p>
+      `;
+    }
+    // ========== FIN SORTEO ==========
+
+    window.addEventListener("DOMContentLoaded", ()=>{
+      loadEmbedded();
+
+      // Búsqueda
+      $("form").addEventListener("submit", (e)=>{
+        e.preventDefault();
+        const q = $("dni").value;
+        renderResult(lookup(q));
+      });
+      $("dni").addEventListener("input", (e)=>{
+        if(e.target.value.trim()===""){ renderResult({status:"empty"}); }
+      });
+
+      // Listeners sorteo
+      document.getElementById('btnRaffle')?.addEventListener('click', () => {
+        const n = Math.max(1, Math.min(100, parseInt(document.getElementById('raffleCount').value || '1', 10)));
+        const pool = getRafflePool();
+        const winners = pickRandomN(pool, n);
+        winners.forEach(w => drawn.add(normalizeId(w.identificacion)));
+        renderWinners(winners);
+      });
+
+      document.getElementById('btnResetRaffle')?.addEventListener('click', () => {
+        drawn.clear();
+        const box = document.getElementById('raffleWinners');
+        if (box) { box.innerHTML = ''; box.classList.remove('show'); }
+      });
+    });
+  </script>
+</body>
+</html>
